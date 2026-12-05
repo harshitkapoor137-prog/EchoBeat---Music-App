@@ -1,5 +1,9 @@
-// Add a direct MP4/WebM URL or a YouTube watch URL for a track to enable
-// the Audio / Video switch in the full-screen player.
-// Example: export default { "Starboy": "https://www.youtube.com/watch?v=..." };
-const VIDEO_SOURCES = {};
+// Verified official artist-channel music videos.
+// YouTube watch URLs are embedded through youtube-nocookie.com by the React player.
+const VIDEO_SOURCES = {
+  "Starboy": "https://www.youtube.com/watch?v=34Na4j8AVgA",
+  "Save Your Tears": "https://www.youtube.com/watch?v=XXYlFuWEuKI",
+  "Blinding Lights": "https://www.youtube.com/watch?v=4NRXx6U8ABQ"
+};
+
 export default VIDEO_SOURCES;
