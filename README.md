@@ -34,7 +34,7 @@ Podcast episodes are retained at `music/podcasts/*.mpeg`.
 
 The song MP3 files are stored in Git LFS. **Enable Git LFS in the Vercel project before deploying this branch:** Vercel Dashboard → Project → Settings → Git → Git Large File Storage. Redeploy after enabling it. With LFS disabled, the files checked out for the build may be small pointer files, not playable MP3 audio. See [Vercel Git settings](https://vercel.com/docs/project-configuration/git-settings).
 
-No song videos were present in the original repository. Add authorized MP4/WebM URLs or YouTube watch links to `src/videoSources.js`; the React player will resolve direct files or use a privacy-enhanced YouTube embed. Video mode is enabled in the player UI but will show a clear missing-source prompt until a video URL is configured.
+Although the original repository contained no local music-video files, `src/videoSources.js` now includes verified official artist-channel YouTube videos for Starboy, Save Your Tears, and Blinding Lights. Add authorized MP4/WebM URLs or YouTube watch links for other tracks in that file; the React player resolves direct files or uses a privacy-enhanced YouTube embed. Tracks without a configured source show a clear missing-source prompt.
 
 ## Vercel preview
 
