@@ -111,6 +111,8 @@ export default function FullscreenPlayer({ legacyReady }) {
 
   const close = () => {
     if (mode === 'video' && videoRef.current) videoRef.current.pause();
+    if (mode === 'video' && resumeAudioAfterVideo.current) window.EchoBeatPlayer?.play?.();
+    resumeAudioAfterVideo.current = false;
     setMode('audio');
     setOpen(false);
   };
