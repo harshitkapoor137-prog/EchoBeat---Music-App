@@ -36,6 +36,8 @@ export default function FullscreenPlayer({ legacyReady }) {
   const [player, setPlayer] = useState(EMPTY);
   const [videoError, setVideoError] = useState(false);
   const videoRef = useRef(null);
+  const resumeAudioAfterVideo = useRef(false);
+  const lastTrackKey = useRef(null);
 
   const sync = useCallback((event) => {
     setPlayer(event?.detail || window.EchoBeatPlayer?.getState?.() || EMPTY);
@@ -44,15 +46,26 @@ export default function FullscreenPlayer({ legacyReady }) {
   useEffect(() => {
     const onOpen = () => {
       sync();
+      resumeAudioAfterVideo.current = false;
       setMode('audio');
       setVideoError(false);
       setOpen(true);
     };
+    const onOpenVideo = () => {
+      const current = window.EchoBeatPlayer?.getState?.() || EMPTY;
+      setPlayer(current);
+      resumeAudioAfterVideo.current = Boolean(current.isPlaying);
+      setVideoError(false);
+      setMode('video');
+      setOpen(true);
+    };
     window.addEventListener('echobeat:open-fullscreen', onOpen);
+    window.addEventListener('echobeat:open-fullscreen-video', onOpenVideo);
     window.addEventListener('echobeat:player-state', sync);
     if (window.EchoBeatPlayer) sync();
     return () => {
       window.removeEventListener('echobeat:open-fullscreen', onOpen);
+      window.removeEventListener('echobeat:open-fullscreen-video', onOpenVideo);
       window.removeEventListener('echobeat:player-state', sync);
     };
   }, [sync, legacyReady]);
@@ -77,6 +90,16 @@ export default function FullscreenPlayer({ legacyReady }) {
   const embedUrl = useMemo(() => youtubeEmbed(videoUrl), [videoUrl]);
   const isHostedVideo = Boolean(videoUrl && !embedUrl);
   const hasVideo = Boolean(videoUrl);
+  const trackKey = track ? track.title + '::' + track.artist : null;
+
+  useEffect(() => {
+    if (lastTrackKey.current && trackKey && lastTrackKey.current !== trackKey && mode === 'video') {
+      if (videoRef.current) videoRef.current.pause();
+      resumeAudioAfterVideo.current = false;
+      setMode('audio');
+    }
+    lastTrackKey.current = trackKey;
+  }, [trackKey, mode]);
 
   useEffect(() => {
     if (mode !== 'video' || !hasVideo) return;
@@ -94,12 +117,15 @@ export default function FullscreenPlayer({ legacyReady }) {
 
   const toggleVideo = () => {
     if (mode === 'audio') {
+      resumeAudioAfterVideo.current = Boolean(player.isPlaying);
+      window.EchoBeatPlayer?.pause?.();
       setMode('video');
       if (!hasVideo) setVideoError(false);
     } else {
       if (videoRef.current) videoRef.current.pause();
       setMode('audio');
-      if (player.isPlaying) window.EchoBeatPlayer?.play?.();
+      if (resumeAudioAfterVideo.current) window.EchoBeatPlayer?.play?.();
+      resumeAudioAfterVideo.current = false;
     }
   };
 
