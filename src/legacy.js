@@ -979,28 +979,15 @@ if (progressTrack) {
     });
 }
 
-// "Switch to video" — plays the current track's video in a modal, if it has one
+// The Now Playing sidebar video action opens the React full-screen player in video mode.
 if (videoBtn) {
     videoBtn.addEventListener('click', () => {
-        const track = currentQueue[currentIndex];
-        if (!track || !track.video) {
-            showToast('No video available for this track');
+        if (!currentQueue.length || currentIndex < 0) {
+            showToast('Play a song first');
             return;
         }
-        audioPlayer.pause();
-        isPlaying = false;
-        setPlayIcon(false);
-        videoPlayer.src = track.video;
-        videoModal.hidden = false;
-        videoPlayer.play().catch(() => {});
-    });
-}
-
-if (videoModalClose) {
-    videoModalClose.addEventListener('click', () => {
-        videoPlayer.pause();
-        videoPlayer.removeAttribute('src');
-        videoModal.hidden = true;
+        emitEchoBeatPlayerState();
+        window.dispatchEvent(new CustomEvent('echobeat:open-fullscreen-video'));
     });
 }
 
